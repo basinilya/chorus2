@@ -123,7 +123,7 @@
       clock = document.createElement 'idle-clock'
       clock.setAttribute 'timeout', String(timeout * 1000)
       clock.setAttribute 'clock-boundary-ms', '60000'
-      clock.setAttribute 'title', tr("Clock")
+      clock.setAttribute 'title', tr("Kodi")
       clock.setAttribute 'fmt-time-hour', '2-digit'
       clock.setAttribute 'fmt-time-minute', '2-digit'
       clock.setAttribute 'fmt-date-weekday', 'long'

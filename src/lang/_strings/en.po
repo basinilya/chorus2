@@ -65,10 +65,6 @@ msgid "Clock Screensaver"
 msgstr "Clock Screensaver"
 
 msgctxt ""
-msgid "Clock"
-msgstr "Clock"
-
-msgctxt ""
 msgid "Enabled"
 msgstr "Enabled"
 

@@ -1,5 +1,7 @@
 'use strict';
 
+// Usage: node src/js/clock/clock-screensaver.test.js
+
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
