@@ -88,6 +88,49 @@
       disableThumbsClassOp = if disableThumbs is true then 'add' else 'remove'
       @alterRegionClasses disableThumbsClassOp, 'disable-thumbs'
       @setAppTitle()
+      @updateClockScreensaver()
+
+    updateClockScreensaver: ->
+      enabled = config.getLocal 'clockScreensaverEnabled', false
+      timeout = helpers.clockScreensaver.parseTimeout config.getLocal('clockScreensaverTimeout', 60)
+      if @clockScreensaver? and (not enabled or not timeout? or @clockScreensaver.getAttribute('timeout') isnt String(timeout * 1000) or not document.body.contains(@clockScreensaver))
+        @clockScreensaver.parentNode?.removeChild @clockScreensaver
+        @clockScreensaver = null
+      return unless enabled
+      unless timeout?
+        console.error 'Invalid clock screensaver timeout'
+        App.execute "notification:show", tr("Clock screensaver timeout must be a whole number between 1 and 2147483 seconds.")
+        return
+      return if @clockScreensaver?
+      unless window.customElements? and window.HTMLElement? and HTMLElement.prototype.attachShadow?
+        console.error 'Clock screensaver is not supported by this browser'
+        App.execute "notification:show", tr("Clock screensaver is not supported by this browser.")
+        return
+
+      unless window.customElements.get('idle-clock')?
+        unless @clockScreensaverLoading
+          @clockScreensaverLoading = true
+          $.getScript('js/idle-clock.js')
+            .done =>
+              @clockScreensaverLoading = false
+              @updateClockScreensaver()
+            .fail (xhr, status, error) =>
+              @clockScreensaverLoading = false
+              console.error 'Failed to load clock screensaver', status, error
+              App.execute "notification:show", tr("Failed to load the clock screensaver.")
+        return
+
+      clock = document.createElement 'idle-clock'
+      clock.setAttribute 'timeout', String(timeout * 1000)
+      clock.setAttribute 'clock-boundary-ms', '60000'
+      clock.setAttribute 'title', tr("Clock")
+      clock.setAttribute 'fmt-time-hour', '2-digit'
+      clock.setAttribute 'fmt-time-minute', '2-digit'
+      clock.setAttribute 'fmt-date-weekday', 'long'
+      clock.setAttribute 'fmt-date-day', 'numeric'
+      clock.setAttribute 'fmt-date-month', 'long'
+      document.body.appendChild clock
+      @clockScreensaver = clock
 
     ## Set app title.
     setAppTitle: ->

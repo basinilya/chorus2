@@ -3,6 +3,10 @@
 Chorus is a web interface for controlling and interacting with [Kodi](http://kodi.tv). It is hosted by your
 Kodi installation so anything that can run Kodi should have no problems with Chorus.
 
+The optional clock screensaver can be enabled in Web Settings under Clock Screensaver.
+Set its timeout in seconds; activity hides the clock and restarts the timer. The
+setting applies only to the current browser.
+
 With a web interface you could potentially be controlling a Kodi player from the other side of the world.
 But more likely, you will be controlling a local Kodi player in your home or office.
 

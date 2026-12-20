@@ -61,6 +61,34 @@ msgid "Which player to start with"
 msgstr "Which player to start with"
 
 msgctxt ""
+msgid "Clock Screensaver"
+msgstr "Clock Screensaver"
+
+msgctxt ""
+msgid "Clock"
+msgstr "Clock"
+
+msgctxt ""
+msgid "Enabled"
+msgstr "Enabled"
+
+msgctxt ""
+msgid "Timeout (s)"
+msgstr "Timeout (s)"
+
+msgctxt ""
+msgid "Clock screensaver timeout must be a whole number between 1 and 2147483 seconds."
+msgstr "Clock screensaver timeout must be a whole number between 1 and 2147483 seconds."
+
+msgctxt ""
+msgid "Clock screensaver is not supported by this browser."
+msgstr "Clock screensaver is not supported by this browser."
+
+msgctxt ""
+msgid "Failed to load the clock screensaver."
+msgstr "Failed to load the clock screensaver."
+
+msgctxt ""
 msgid "Ignore terms such as 'The' and 'A' when sorting lists"
 msgstr "Ignore terms such as 'The' and 'A' when sorting lists"
 

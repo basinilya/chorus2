@@ -63,6 +63,14 @@
           ]
         }
         {
+          title: tr("Clock Screensaver")
+          id: 'clock-screensaver'
+          children:[
+            {id: 'clockScreensaverEnabled', title: tr("Enabled"), type: 'checkbox', defaultValue: false}
+            {id: 'clockScreensaverTimeout', title: tr("Timeout (s)"), type: 'textfield', defaultValue: 60, attributes: {inputmode: 'numeric'}}
+          ]
+        }
+        {
           title: 'Advanced options'
           id: 'advanced'
           children:[
@@ -91,6 +99,12 @@
 
     ## Save the settings to local storage.
     saveCallback: (data, formView) ->
+      timeout = helpers.clockScreensaver.parseTimeout data.clockScreensaverTimeout
+      unless timeout?
+        App.execute "notification:show", tr("Clock screensaver timeout must be a whole number between 1 and 2147483 seconds.")
+        formView.$("[name='clockScreensaverTimeout']").focus()
+        return
+      data.clockScreensaverTimeout = timeout
       # Save to local storage
       config.set 'app', 'config:local', data
       # Update current session
