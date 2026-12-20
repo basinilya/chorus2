@@ -5,7 +5,10 @@ Kodi installation so anything that can run Kodi should have no problems with Cho
 
 The optional clock screensaver can be enabled in Web Settings under Clock Screensaver.
 Set its timeout in seconds; activity hides the clock and restarts the timer. The
-setting applies only to the current browser.
+setting applies only to the current browser. On touch devices, enabling it and
+saving requests browser fullscreen, if supported. Fullscreen remains active until
+you exit it, and browsers may exit fullscreen on reload. To request it again,
+disable and re-enable the screensaver. Some mobile browsers do not support it.
 
 With a web interface you could potentially be controlling a Kodi player from the other side of the world.
 But more likely, you will be controlling a local Kodi player in your home or office.

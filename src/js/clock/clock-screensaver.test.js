@@ -8,10 +8,26 @@ const vm = require('vm');
 const coffee = require('grunt-contrib-coffee/node_modules/coffee-script');
 
 const helpers = {};
+let coarsePointer = true;
+let fullscreenRequests = 0;
+let fullscreenError = null;
+let notifications = 0;
+const fullscreenWindow = { matchMedia: () => ({ matches: coarsePointer }) };
+const fullscreenDocument = {
+  fullscreenEnabled: true,
+  fullscreenElement: null,
+  documentElement: {
+    requestFullscreen(options) {
+      fullscreenRequests++;
+      assert.strictEqual(options.navigationUI, 'hide');
+      return { catch(callback) { fullscreenError = callback; } };
+    }
+  }
+};
 vm.runInNewContext(coffee.compile(
   fs.readFileSync('src/js/helpers/clockScreensaver.js.coffee', 'utf8'),
   { bare: true }
-), { helpers });
+), { helpers, window: fullscreenWindow, document: fullscreenDocument, console: { warn() {}, error() {} } });
 
 for (const [value, expected] of [
   ['1', 1], ['60', 60], ['2147483', 2147483], [' 15 ', 15],
@@ -20,6 +36,23 @@ for (const [value, expected] of [
 ]) {
   assert.strictEqual(helpers.clockScreensaver.parseTimeout(value), expected, value);
 }
+
+const notifyFullscreenError = () => { notifications++; };
+coarsePointer = false;
+helpers.clockScreensaver.requestMobileFullscreen(notifyFullscreenError);
+assert.strictEqual(fullscreenRequests, 0);
+coarsePointer = true;
+fullscreenDocument.fullscreenElement = {};
+helpers.clockScreensaver.requestMobileFullscreen(notifyFullscreenError);
+assert.strictEqual(fullscreenRequests, 0);
+fullscreenDocument.fullscreenElement = null;
+helpers.clockScreensaver.requestMobileFullscreen(notifyFullscreenError);
+assert.strictEqual(fullscreenRequests, 1);
+fullscreenError(new Error('fullscreen denied'));
+assert.strictEqual(notifications, 1);
+fullscreenDocument.fullscreenEnabled = false;
+helpers.clockScreensaver.requestMobileFullscreen(notifyFullscreenError);
+assert.strictEqual(notifications, 2);
 
 let Clock;
 let now = 10000;

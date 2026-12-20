@@ -85,6 +85,10 @@ msgid "Failed to load the clock screensaver."
 msgstr "Failed to load the clock screensaver."
 
 msgctxt ""
+msgid "Unable to enter fullscreen. Your browser may not support or allow it."
+msgstr "Unable to enter fullscreen. Your browser may not support or allow it."
+
+msgctxt ""
 msgid "Ignore terms such as 'The' and 'A' when sorting lists"
 msgstr "Ignore terms such as 'The' and 'A' when sorting lists"
 
