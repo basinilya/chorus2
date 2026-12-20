@@ -101,6 +101,22 @@ assert.strictEqual(clock.isIdle, false);
 assert.strictEqual(timers.has(scheduled), false);
 assert.strictEqual(timers.get(clock.idleTimer).delay, 5000);
 
+let prevented = false;
+let stopped = false;
+const touch = {
+  type: 'touchstart',
+  preventDefault() { prevented = true; },
+  stopPropagation() { stopped = true; }
+};
+windowListeners.get('touchstart')(touch);
+assert.strictEqual(prevented, false);
+assert.strictEqual(stopped, false);
+clock.showClock();
+windowListeners.get('touchstart')(touch);
+assert.strictEqual(clock.isIdle, false);
+assert.strictEqual(prevented, true);
+assert.strictEqual(stopped, true);
+
 clock.disconnectedCallback();
 assert.strictEqual(timers.size, 0);
 assert.strictEqual(windowListeners.size, 0);

@@ -51,15 +51,15 @@ class IdleClock extends HTMLElement {
           position: fixed;
           top: 0;
           left: 0;
-          width: 100vw;
-          height: 100vh;
+          right: 0;
+          bottom: 0;
           background-color: #000000;
           color: #ffffff;
           display: flex;
           flex-direction: column;
           justify-content: center;
           align-items: center;
-          z-index: 999999;
+          z-index: 2147483647;
           font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
           user-select: none;
           opacity: 0;
@@ -115,20 +115,22 @@ class IdleClock extends HTMLElement {
   }
 
   setupListeners() {
-    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll'];
     events.forEach(event => {
       window.addEventListener(event, this.resetTimer, { passive: true });
     });
+    window.addEventListener('touchstart', this.resetTimer, { capture: true, passive: false });
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
     window.addEventListener('pageshow', this.logPageLifecycle);
     window.addEventListener('pagehide', this.logPageLifecycle);
   }
 
   removeListeners() {
-    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll'];
     events.forEach(event => {
       window.removeEventListener(event, this.resetTimer);
     });
+    window.removeEventListener('touchstart', this.resetTimer, true);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     window.removeEventListener('pageshow', this.logPageLifecycle);
     window.removeEventListener('pagehide', this.logPageLifecycle);
@@ -154,6 +156,10 @@ class IdleClock extends HTMLElement {
       elapsedMs: Math.round(performance.now())
     };
     if (this.isIdle) {
+      if (event && event.type === 'touchstart') {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       this.debug('activity while clock visible', { activity: this.lastActivity });
       this.hideClock();
     } else if (!event) {

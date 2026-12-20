@@ -93,7 +93,7 @@
     updateClockScreensaver: ->
       enabled = config.getLocal 'clockScreensaverEnabled', false
       timeout = helpers.clockScreensaver.parseTimeout config.getLocal('clockScreensaverTimeout', 60)
-      if @clockScreensaver? and (not enabled or not timeout? or @clockScreensaver.getAttribute('timeout') isnt String(timeout * 1000) or not document.body.contains(@clockScreensaver))
+      if @clockScreensaver? and (not enabled or not timeout? or @clockScreensaver.getAttribute('timeout') isnt String(timeout * 1000) or not document.documentElement.contains(@clockScreensaver))
         @clockScreensaver.parentNode?.removeChild @clockScreensaver
         @clockScreensaver = null
       return unless enabled
@@ -129,7 +129,7 @@
       clock.setAttribute 'fmt-date-weekday', 'long'
       clock.setAttribute 'fmt-date-day', 'numeric'
       clock.setAttribute 'fmt-date-month', 'long'
-      document.body.appendChild clock
+      document.documentElement.appendChild clock
       @clockScreensaver = clock
 
     ## Set app title.
