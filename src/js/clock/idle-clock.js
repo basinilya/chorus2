@@ -15,6 +15,8 @@ class IdleClock extends HTMLElement {
     this.updateClock = this.updateClock.bind(this);
     this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
     this.logPageLifecycle = this.logPageLifecycle.bind(this);
+    this.toggleFullscreen = this.toggleFullscreen.bind(this);
+    this.updateFullscreenButton = this.updateFullscreenButton.bind(this);
   }
 
   connectedCallback() {
@@ -73,7 +75,37 @@ class IdleClock extends HTMLElement {
         :host(.active) {
           opacity: 1;
           pointer-events: auto;
-          cursor: none;
+        }
+
+        .fullscreen {
+          width: 48px;
+          height: 48px;
+          padding: 12px;
+          margin: 0 0 2vh;
+          border: 0;
+          background: transparent;
+          color: #888888;
+          cursor: pointer;
+        }
+
+        .fullscreen svg {
+          width: 100%;
+          height: 100%;
+          fill: currentColor;
+        }
+
+        .fullscreen svg[hidden] {
+          display: none;
+        }
+
+        .fullscreen-error {
+          color: #cccccc;
+          text-align: center;
+          margin: 0 1em 2vh;
+        }
+
+        .fullscreen-error:empty {
+          display: none;
         }
 
         .title {
@@ -103,11 +135,22 @@ class IdleClock extends HTMLElement {
           text-transform: capitalize;
         }
       </style>
+      <button class="fullscreen" id="fullscreen" type="button" tabindex="-1">
+        <svg id="fullscreen-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6v2H5v4zm12-6h6v6h-2V5h-4zM3 15h2v4h4v2H3zm16 0h2v6h-6v-2h4z"/></svg>
+        <svg id="fullscreen-exit" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 7h4V3h2v6H3zm12-4h2v4h4v2h-6zM3 15h6v6H7v-4H3zm12 0h6v2h-4v4h-2z"/></svg>
+      </button>
+      <div class="fullscreen-error" id="fullscreen-error" role="status"></div>
       <div class="title" id="title"></div>
       <div class="time" id="time">00:00:00</div>
       <div class="date" id="date"></div>
     `;
 
+    this.fullscreenButton = this.shadowRoot.getElementById('fullscreen');
+    this.fullscreenButton.addEventListener('click', this.toggleFullscreen);
+    this.fullscreenEnterIcon = this.shadowRoot.getElementById('fullscreen-enter');
+    this.fullscreenExitIcon = this.shadowRoot.getElementById('fullscreen-exit');
+    this.fullscreenErrorEl = this.shadowRoot.getElementById('fullscreen-error');
+    this.updateFullscreenButton();
     this.titleEl = this.shadowRoot.getElementById('title');
     this.titleEl.textContent = this.getAttribute('title') || '';
     this.timeEl = this.shadowRoot.getElementById('time');
@@ -115,23 +158,27 @@ class IdleClock extends HTMLElement {
   }
 
   setupListeners() {
-    const events = ['mousemove', 'mousedown', 'keydown', 'scroll'];
+    const events = ['mousemove', 'mousedown', 'scroll'];
     events.forEach(event => {
       window.addEventListener(event, this.resetTimer, { passive: true });
     });
+    window.addEventListener('keydown', this.resetTimer);
     window.addEventListener('touchstart', this.resetTimer, { capture: true, passive: false });
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    document.addEventListener('fullscreenchange', this.updateFullscreenButton);
     window.addEventListener('pageshow', this.logPageLifecycle);
     window.addEventListener('pagehide', this.logPageLifecycle);
   }
 
   removeListeners() {
-    const events = ['mousemove', 'mousedown', 'keydown', 'scroll'];
+    const events = ['mousemove', 'mousedown', 'scroll'];
     events.forEach(event => {
       window.removeEventListener(event, this.resetTimer);
     });
+    window.removeEventListener('keydown', this.resetTimer);
     window.removeEventListener('touchstart', this.resetTimer, true);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    document.removeEventListener('fullscreenchange', this.updateFullscreenButton);
     window.removeEventListener('pageshow', this.logPageLifecycle);
     window.removeEventListener('pagehide', this.logPageLifecycle);
   }
@@ -151,6 +198,15 @@ class IdleClock extends HTMLElement {
   }
 
   resetTimer(event) {
+    if (this.isIdle && event) {
+      if (event.type === 'mousemove') return;
+      if (event.type === 'keydown' && event.key === 'Tab') {
+        event.preventDefault();
+        this.fullscreenButton.focus();
+        return;
+      }
+      if (event.composedPath().includes(this.fullscreenButton)) return;
+    }
     this.lastActivity = {
       type: event ? event.type : 'initial',
       elapsedMs: Math.round(performance.now())
@@ -176,6 +232,7 @@ class IdleClock extends HTMLElement {
     this.updateClock();
     this.scheduleClockUpdate();
     this.classList.add('clock-shown', 'active');
+    this.fullscreenButton.tabIndex = 0;
   }
 
   hideClock() {
@@ -183,6 +240,38 @@ class IdleClock extends HTMLElement {
     this.isIdle = false;
     clearTimeout(this.clockTimer);
     this.classList.remove('active');
+    this.fullscreenButton.tabIndex = -1;
+    if (this.shadowRoot.activeElement === this.fullscreenButton) this.fullscreenButton.blur();
+  }
+
+  toggleFullscreen(event) {
+    event.stopPropagation();
+    this.fullscreenErrorEl.textContent = '';
+    const showError = error => {
+      console.error('Failed to change fullscreen', error);
+      this.fullscreenErrorEl.textContent = this.getAttribute('fullscreen-error-label') ||
+        'Unable to change fullscreen. Your browser may not support or allow it.';
+    };
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(showError);
+    } else if (document.documentElement.requestFullscreen && document.fullscreenEnabled !== false) {
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(showError);
+    } else {
+      showError(new Error('Fullscreen is unavailable'));
+    }
+  }
+
+  updateFullscreenButton() {
+    const isFullscreen = !!document.fullscreenElement;
+    const label = isFullscreen
+      ? this.getAttribute('fullscreen-exit-label') || 'Exit fullscreen'
+      : this.getAttribute('fullscreen-enter-label') || 'Enter fullscreen';
+    this.fullscreenButton.setAttribute('aria-label', label);
+    this.fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+    this.fullscreenButton.title = label;
+    this.fullscreenEnterIcon.hidden = isFullscreen;
+    this.fullscreenExitIcon.hidden = !isFullscreen;
+    this.fullscreenErrorEl.textContent = '';
   }
 
   scheduleClockUpdate() {

@@ -104,7 +104,6 @@
         App.execute "notification:show", tr("Clock screensaver timeout must be a whole number between 1 and 2147483 seconds.")
         formView.$("[name='clockScreensaverTimeout']").focus()
         return
-      wasEnabled = config.getLocal 'clockScreensaverEnabled', false
       data.clockScreensaverTimeout = timeout
       # Save to local storage
       config.set 'app', 'config:local', data
@@ -113,6 +112,3 @@
       # Notify.
       Kodi.vent.trigger("config:local:updated", config.static)
       Kodi.execute "notification:show", tr("Web Settings saved.")
-      if data.clockScreensaverEnabled and not wasEnabled
-        helpers.clockScreensaver.requestMobileFullscreen ->
-          App.execute "notification:show", tr("Unable to enter fullscreen. Your browser may not support or allow it.")

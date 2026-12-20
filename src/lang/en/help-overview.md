@@ -4,11 +4,11 @@ Chorus is a web interface for controlling and interacting with [Kodi](http://kod
 Kodi installation so anything that can run Kodi should have no problems with Chorus.
 
 The optional clock screensaver can be enabled in Web Settings under Clock Screensaver.
-Set its timeout in seconds; activity hides the clock and restarts the timer. The
-setting applies only to the current browser. On touch devices, enabling it and
-saving requests browser fullscreen, if supported. Fullscreen remains active until
-you exit it, and browsers may exit fullscreen on reload. To request it again,
-disable and re-enable the screensaver. Some mobile browsers do not support it.
+Set its timeout in seconds; a click, tap, key press, or scroll hides the clock
+and restarts the timer. The setting applies only to the current browser. Use the
+button above the clock to toggle fullscreen without dismissing it. Fullscreen
+remains active until you exit it, and browsers may exit fullscreen on reload.
+Some browsers do not support fullscreen.
 
 With a web interface you could potentially be controlling a Kodi player from the other side of the world.
 But more likely, you will be controlling a local Kodi player in your home or office.

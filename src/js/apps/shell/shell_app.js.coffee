@@ -124,6 +124,9 @@
       clock.setAttribute 'timeout', String(timeout * 1000)
       clock.setAttribute 'clock-boundary-ms', '60000'
       clock.setAttribute 'title', tr("Kodi")
+      clock.setAttribute 'fullscreen-enter-label', tr("Enter fullscreen")
+      clock.setAttribute 'fullscreen-exit-label', tr("Exit fullscreen")
+      clock.setAttribute 'fullscreen-error-label', tr("Unable to change fullscreen. Your browser may not support or allow it.")
       clock.setAttribute 'fmt-time-hour', '2-digit'
       clock.setAttribute 'fmt-time-minute', '2-digit'
       clock.setAttribute 'fmt-date-weekday', 'long'
