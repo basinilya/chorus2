@@ -89,6 +89,7 @@
       @alterRegionClasses disableThumbsClassOp, 'disable-thumbs'
       @setAppTitle()
       @updateClockScreensaver()
+      helpers.keepAwake.configure config.getLocal('keepAwakeEnabled', false)
 
     updateClockScreensaver: ->
       enabled = config.getLocal 'clockScreensaverEnabled', false

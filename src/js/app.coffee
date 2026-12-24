@@ -26,6 +26,7 @@
     showDeviceName: false
     clockScreensaverEnabled: false
     clockScreensaverTimeout: 60
+    keepAwakeEnabled: false
     refreshIgnoreNFO: true
     largeBreakpoint: 910
     apiKeyTMDB: ''
