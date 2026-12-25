@@ -5,6 +5,10 @@ helpers.keepAwake = do ->
   pending = null
   listening = false
   reported = false
+
+  zeroPollFailures = -> (not Kodi.kodiPolling or Kodi.kodiPolling.failures < 2)
+
+  connected = zeroPollFailures()
   events = ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click']
 
   listen = ->
@@ -19,7 +23,7 @@ helpers.keepAwake = do ->
 
   reportError = (error) ->
     console.error 'Failed to keep the display awake', error
-    return unless enabled
+    return unless enabled and connected
     listen()
     unless reported
       reported = true
@@ -31,8 +35,22 @@ helpers.keepAwake = do ->
     instance.disable()
     console.debug '[keep-awake] disabled' if fallbackActive
 
+  setConnected = (value) ->
+    value = value is true
+    return if value is connected
+    connected = value
+    if connected
+      console.debug '[keep-awake] server reachable'
+      if enabled
+        listen()
+        activate()
+    else
+      console.debug '[keep-awake] server unavailable'
+      unlisten()
+      disable()
+
   acquire = ->
-    return Promise.resolve() unless enabled and not document.hidden
+    return Promise.resolve() unless enabled and connected and not document.hidden
     return pending if pending?
     if instance._wakeLock? and not instance._wakeLock.released
       return Promise.resolve()
@@ -42,8 +60,8 @@ helpers.keepAwake = do ->
         if instance._wakeLock?
           instance._wakeLock.addEventListener 'release', ->
             console.debug '[keep-awake] disabled'
-            listen() if enabled
-        if not enabled or document.hidden
+            listen() if enabled and connected
+        if not enabled or not connected or document.hidden
           disable()
         else
           reported = false
@@ -58,7 +76,7 @@ helpers.keepAwake = do ->
     pending
 
   activate = ->
-    return unless enabled and not document.hidden
+    return unless enabled and connected and not document.hidden
     unless instance?
       try
         instance = new NoSleep()
@@ -75,8 +93,11 @@ helpers.keepAwake = do ->
     acquire()
 
   document.addEventListener 'visibilitychange', ->
-    if enabled and not document.hidden and instance?
+    if enabled and connected and not document.hidden and instance?
       acquire()
+
+  Kodi.vent.on "polling:update", ->
+    setConnected zeroPollFailures()
 
   configure: (value) ->
     value = value is true
@@ -84,7 +105,7 @@ helpers.keepAwake = do ->
     enabled = value
     reported = false
     if enabled
-      listen()
+      listen() if connected
     else
       unlisten()
       disable()
