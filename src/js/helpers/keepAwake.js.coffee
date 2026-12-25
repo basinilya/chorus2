@@ -27,7 +27,6 @@ helpers.keepAwake = do ->
   reportError = (error) ->
     console.error 'Failed to keep the display awake', error
     return unless isEnabledAndConnected()
-    listen()
     unless reported
       reported = true
       Kodi.execute 'notification:show', tr("Unable to keep the display awake. Tap or click to retry.")
@@ -45,11 +44,9 @@ helpers.keepAwake = do ->
     if connected
       console.debug '[keep-awake] server reachable'
       if enabled
-        listen()
         activate()
     else
       console.debug '[keep-awake] server unavailable'
-      unlisten()
       disable()
 
   acquire = ->
@@ -63,12 +60,10 @@ helpers.keepAwake = do ->
         if instance._wakeLock?
           instance._wakeLock.addEventListener 'release', ->
             console.debug '[keep-awake] disabled'
-            listen() if isEnabledAndConnected()
         unless canActivate()
           disable()
         else
           reported = false
-          unlisten()
       .catch (error) ->
         reportError error
       .then ->
@@ -107,7 +102,7 @@ helpers.keepAwake = do ->
     enabled = value
     reported = false
     if enabled
-      listen() if connected
+      listen()
     else
       unlisten()
       disable()
