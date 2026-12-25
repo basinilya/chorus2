@@ -10,6 +10,7 @@ async function testKeepAwake(hasVideo) {
   const listeners = new Map();
   const documentListeners = new Map();
   const notifications = [];
+  const debugMessages = [];
   let wakeLock;
   let resolveEnable;
   let rejectEnable;
@@ -44,7 +45,7 @@ async function testKeepAwake(hasVideo) {
     { bare: true }
   ), {
     helpers, window, document, NoSleep, Promise,
-    console: { error() {} },
+    console: { error() {}, debug: message => debugMessages.push(message) },
     Kodi: { execute: (...args) => notifications.push(args) },
     tr: text => text
   });
@@ -63,8 +64,10 @@ async function testKeepAwake(hasVideo) {
   await flush();
   assert.strictEqual(wakeLock.isEnabled, true);
   assert.strictEqual(listeners.size, 0);
+  assert.deepStrictEqual(debugMessages, ['[keep-awake] enabled']);
   keepAwake.configure(false);
   assert.strictEqual(wakeLock.isEnabled, false);
+  assert.deepStrictEqual(debugMessages, ['[keep-awake] enabled', '[keep-awake] disabled']);
 
   keepAwake.configure(true);
   keepAwake.activate();
@@ -111,9 +114,53 @@ async function testKeepAwake(hasVideo) {
   keepAwake.configure(false);
 }
 
+async function testNativeReleaseLogging() {
+  const messages = [];
+  const listeners = new Map();
+  let release;
+  class NoSleep {
+    enable() {
+      this._wakeLock = {
+        released: false,
+        addEventListener(name, callback) { if (name === 'release') release = callback; }
+      };
+      return Promise.resolve();
+    }
+    disable() {
+      if (this._wakeLock && !this._wakeLock.released) {
+        this._wakeLock.released = true;
+        release();
+      }
+      this._wakeLock = null;
+    }
+  }
+  const helpers = {};
+  vm.runInNewContext(coffee.compile(
+    fs.readFileSync('src/js/helpers/keepAwake.js.coffee', 'utf8'),
+    { bare: true }
+  ), {
+    helpers, NoSleep, Promise,
+    window: {
+      addEventListener(name, callback) { listeners.set(name, callback); },
+      removeEventListener(name) { listeners.delete(name); }
+    },
+    document: { hidden: false, addEventListener() {} },
+    console: { error() {}, debug: message => messages.push(message) },
+    Kodi: { execute() {} },
+    tr: text => text
+  });
+  helpers.keepAwake.configure(true);
+  listeners.get('click')();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepStrictEqual(messages, ['[keep-awake] enabled']);
+  release();
+  assert.deepStrictEqual(messages, ['[keep-awake] enabled', '[keep-awake] disabled']);
+}
+
 async function main() {
   await testKeepAwake(true);
   await testKeepAwake(false);
+  await testNativeReleaseLogging();
   console.log('Keep awake tests passed');
 }
 

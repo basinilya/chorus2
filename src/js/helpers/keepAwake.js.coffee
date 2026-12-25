@@ -25,6 +25,12 @@ helpers.keepAwake = do ->
       reported = true
       Kodi.execute 'notification:show', tr("Unable to keep the display awake. Tap or click to retry.")
 
+  disable = ->
+    return unless instance?
+    fallbackActive = instance.isEnabled and not instance._wakeLock?
+    instance.disable()
+    console.debug '[keep-awake] disabled' if fallbackActive
+
   acquire = ->
     return Promise.resolve() unless enabled and not document.hidden
     return pending if pending?
@@ -32,14 +38,16 @@ helpers.keepAwake = do ->
       return Promise.resolve()
     try
       pending = originalEnable().then ->
+        console.debug '[keep-awake] enabled'
+        if instance._wakeLock?
+          instance._wakeLock.addEventListener 'release', ->
+            console.debug '[keep-awake] disabled'
+            listen() if enabled
         if not enabled or document.hidden
-          instance.disable()
+          disable()
         else
           reported = false
           unlisten()
-          if instance._wakeLock?
-            instance._wakeLock.addEventListener 'release', ->
-              listen() if enabled
       .catch (error) ->
         reportError error
       .then ->
@@ -79,6 +87,6 @@ helpers.keepAwake = do ->
       listen()
     else
       unlisten()
-      instance?.disable()
+      disable()
 
   activate: activate
