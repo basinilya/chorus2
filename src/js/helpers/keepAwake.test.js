@@ -61,9 +61,12 @@ async function testKeepAwake(hasVideo) {
   documentListeners.get('visibilitychange')();
   assert.strictEqual(requests, 0);
   keepAwake.configure(true);
+  assert.strictEqual(requests, 1);
+  keepAwake.configure(true);
+  assert.strictEqual(requests, 1);
   document.hidden = true;
   documentListeners.get('visibilitychange')();
-  assert.strictEqual(requests, 0);
+  assert.strictEqual(requests, 1);
   document.hidden = false;
   documentListeners.get('visibilitychange')();
   assert.strictEqual(requests, 1);
@@ -84,7 +87,6 @@ async function testKeepAwake(hasVideo) {
   assert.deepStrictEqual(debugMessages, ['[keep-awake] enabled', '[keep-awake] disabled']);
 
   keepAwake.configure(true);
-  keepAwake.activate();
   assert.strictEqual(requests, 2);
   keepAwake.configure(false);
   resolveEnable();
@@ -93,7 +95,6 @@ async function testKeepAwake(hasVideo) {
   assert.ok(disables >= 3);
 
   keepAwake.configure(true);
-  keepAwake.activate();
   rejectEnable(new Error('denied'));
   await flush();
   assert.strictEqual(notifications.length, 1);
@@ -112,7 +113,6 @@ async function testKeepAwake(hasVideo) {
   assert.strictEqual(listeners.size, 0);
 
   keepAwake.configure(true);
-  keepAwake.activate();
   document.hidden = true;
   resolveEnable();
   await flush();
@@ -171,6 +171,17 @@ async function testKeepAwake(hasVideo) {
   assert.strictEqual(wakeLock.isEnabled, true);
   keepAwake.configure(false);
   assert.strictEqual(listeners.size, 0);
+
+  document.hidden = true;
+  keepAwake.configure(true);
+  assert.strictEqual(requests, 9);
+  document.hidden = false;
+  documentListeners.get('visibilitychange')();
+  assert.strictEqual(requests, 10);
+  resolveEnable();
+  await flush();
+  assert.strictEqual(wakeLock.isEnabled, true);
+  keepAwake.configure(false);
 }
 
 async function testNativeReleaseLogging() {

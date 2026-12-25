@@ -103,6 +103,7 @@ helpers.keepAwake = do ->
     reported = false
     if enabled
       listen()
+      activate()
     else
       unlisten()
       disable()

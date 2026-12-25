@@ -111,7 +111,6 @@
         App.execute "notification:show", tr("Clock screensaver timeout must be a whole number between 1 and 2147483 seconds.")
         formView.$("[name='clockScreensaverTimeout']").focus()
         return
-      wasKeepingAwake = config.getLocal 'keepAwakeEnabled', false
       data.clockScreensaverTimeout = timeout
       # Save to local storage
       config.set 'app', 'config:local', data
@@ -119,6 +118,4 @@
       config.static = _.extend config.static, config.get('app', 'config:local', config.static)
       # Notify.
       Kodi.vent.trigger("config:local:updated", config.static)
-      if data.keepAwakeEnabled and not wasKeepingAwake
-        helpers.keepAwake.activate()
       Kodi.execute "notification:show", tr("Web Settings saved.")

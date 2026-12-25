@@ -11,9 +11,9 @@ remains active until you exit it, and browsers may exit fullscreen on reload.
 Some browsers do not support fullscreen.
 
 The Keep Awake setting prevents the current device's display from sleeping while
-Chorus is open, when supported by the browser. After a reload, tap or click the
-page to activate it. The browser or device may release the wake lock when the
-page is hidden or under system restrictions.
+Chorus is open, when supported by the browser. After a reload, the browser may
+require a tap or click to activate it. The browser or device may release the
+wake lock when the page is hidden or under system restrictions.
 
 With a web interface you could potentially be controlling a Kodi player from the other side of the world.
 But more likely, you will be controlling a local Kodi player in your home or office.
