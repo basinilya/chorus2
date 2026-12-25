@@ -9,6 +9,7 @@ const coffee = require('grunt-contrib-coffee/node_modules/coffee-script');
 async function testKeepAwake(hasVideo) {
   const listeners = new Map();
   const documentListeners = new Map();
+  const appListeners = new Map();
   const notifications = [];
   const debugMessages = [];
   let wakeLock;
@@ -32,6 +33,10 @@ async function testKeepAwake(hasVideo) {
     disable() { disables++; this.isEnabled = false; }
   }
   const helpers = {};
+  const Kodi = {
+    execute: (...args) => notifications.push(args),
+    vent: { on(name, callback) { appListeners.set(name, callback); } }
+  };
   const window = {
     addEventListener(name, callback) { listeners.set(name, callback); },
     removeEventListener(name) { listeners.delete(name); }
@@ -46,7 +51,7 @@ async function testKeepAwake(hasVideo) {
   ), {
     helpers, window, document, NoSleep, Promise,
     console: { error() {}, debug: message => debugMessages.push(message) },
-    Kodi: { execute: (...args) => notifications.push(args) },
+    Kodi,
     tr: text => text
   });
   const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -111,7 +116,37 @@ async function testKeepAwake(hasVideo) {
   resolveEnable();
   await flush();
   assert.strictEqual(wakeLock.isEnabled, true);
+
+  Kodi.kodiPolling = { failures: 1 };
+  appListeners.get('polling:update')();
+  assert.strictEqual(wakeLock.isEnabled, true);
+  Kodi.kodiPolling.failures = 2;
+  appListeners.get('polling:update')();
+  assert.strictEqual(wakeLock.isEnabled, false);
+  assert.strictEqual(listeners.size, 0);
+
+  Kodi.kodiPolling.failures = 0;
+  appListeners.get('polling:update')();
+  assert.strictEqual(requests, 8);
+  Kodi.kodiPolling.failures = 2;
+  appListeners.get('polling:update')();
+  resolveEnable();
+  await flush();
+  assert.strictEqual(wakeLock.isEnabled, false);
+
+  Kodi.kodiPolling.failures = 0;
+  appListeners.get('polling:update')();
+  assert.strictEqual(requests, 9);
+  resolveEnable();
+  await flush();
+  assert.strictEqual(wakeLock.isEnabled, true);
   keepAwake.configure(false);
+  Kodi.kodiPolling.failures = 2;
+  appListeners.get('polling:update')();
+  Kodi.kodiPolling.failures = 0;
+  appListeners.get('polling:update')();
+  assert.strictEqual(requests, 9);
+  assert.strictEqual(listeners.size, 0);
 }
 
 async function testNativeReleaseLogging() {
@@ -146,7 +181,7 @@ async function testNativeReleaseLogging() {
     },
     document: { hidden: false, addEventListener() {} },
     console: { error() {}, debug: message => messages.push(message) },
-    Kodi: { execute() {} },
+    Kodi: { execute() {}, vent: { on() {} } },
     tr: text => text
   });
   helpers.keepAwake.configure(true);
