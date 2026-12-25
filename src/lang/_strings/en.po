@@ -77,14 +77,6 @@ msgid "Unable to keep the display awake. Tap or click to retry."
 msgstr "Unable to keep the display awake. Tap or click to retry."
 
 msgctxt ""
-msgid "Screen wake lock is unavailable. Use HTTPS or a supported browser."
-msgstr "Screen wake lock is unavailable. Use HTTPS or a supported browser."
-
-msgctxt ""
-msgid "Unable to release the screen wake lock."
-msgstr "Unable to release the screen wake lock."
-
-msgctxt ""
 msgid "Enabled"
 msgstr "Enabled"
 

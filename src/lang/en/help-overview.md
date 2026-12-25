@@ -10,11 +10,10 @@ button above the clock to toggle fullscreen without dismissing it. Fullscreen
 remains active until you exit it, and browsers may exit fullscreen on reload.
 Some browsers do not support fullscreen.
 
-The Keep Awake setting requests a screen wake lock while Chorus is visible.
-It requires a supported browser and a secure context, typically HTTPS; plain
-HTTP on a LAN address does not qualify. The browser or device may deny or
-release the lock, for example when the page is hidden or battery power is low.
-Chorus requests it again when the page becomes visible.
+The Keep Awake setting prevents the current device's display from sleeping while
+Chorus is open, when supported by the browser. After a reload, tap or click the
+page to activate it. The browser or device may release the wake lock when the
+page is hidden or under system restrictions.
 
 With a web interface you could potentially be controlling a Kodi player from the other side of the world.
 But more likely, you will be controlling a local Kodi player in your home or office.
