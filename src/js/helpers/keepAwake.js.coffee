@@ -6,12 +6,13 @@ helpers.keepAwake = do ->
   listening = false
   reported = false
 
-  zeroPollFailures = -> (not Kodi.kodiPolling or Kodi.kodiPolling.failures < 2)
+  pollsNotExhausted = -> (not Kodi.kodiPolling? or Kodi.kodiPolling.failures < 2)
 
-  connected = zeroPollFailures()
+  connected = pollsNotExhausted()
   events = ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click']
 
   isEnabledAndConnected = -> enabled and connected
+  canActivate = -> isEnabledAndConnected() and not document.hidden
 
   listen = ->
     return if listening
@@ -52,7 +53,7 @@ helpers.keepAwake = do ->
       disable()
 
   acquire = ->
-    return Promise.resolve() unless isEnabledAndConnected() and not document.hidden
+    return Promise.resolve() unless canActivate()
     return pending if pending?
     if instance._wakeLock? and not instance._wakeLock.released
       return Promise.resolve()
@@ -63,7 +64,7 @@ helpers.keepAwake = do ->
           instance._wakeLock.addEventListener 'release', ->
             console.debug '[keep-awake] disabled'
             listen() if isEnabledAndConnected()
-        if not isEnabledAndConnected() or document.hidden
+        unless canActivate()
           disable()
         else
           reported = false
@@ -78,7 +79,7 @@ helpers.keepAwake = do ->
     pending
 
   activate = ->
-    return unless isEnabledAndConnected() and not document.hidden
+    return unless canActivate()
     unless instance?
       try
         instance = new NoSleep()
@@ -95,11 +96,10 @@ helpers.keepAwake = do ->
     acquire()
 
   document.addEventListener 'visibilitychange', ->
-    if isEnabledAndConnected() and not document.hidden and instance?
-      acquire()
+    activate()
 
   Kodi.vent.on "polling:update", ->
-    setConnected zeroPollFailures()
+    setConnected pollsNotExhausted()
 
   configure: (value) ->
     value = value is true

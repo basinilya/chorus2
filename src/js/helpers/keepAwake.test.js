@@ -58,8 +58,15 @@ async function testKeepAwake(hasVideo) {
   const keepAwake = helpers.keepAwake;
 
   assert.strictEqual(listeners.size, 0);
-  keepAwake.configure(true);
+  documentListeners.get('visibilitychange')();
   assert.strictEqual(requests, 0);
+  keepAwake.configure(true);
+  document.hidden = true;
+  documentListeners.get('visibilitychange')();
+  assert.strictEqual(requests, 0);
+  document.hidden = false;
+  documentListeners.get('visibilitychange')();
+  assert.strictEqual(requests, 1);
   listeners.get('touchstart')();
   assert.strictEqual(requests, 1);
   if (hasVideo) assert.strictEqual(wakeLock.noSleepVideo.muted, true);
@@ -98,9 +105,7 @@ async function testKeepAwake(hasVideo) {
   assert.strictEqual(requests, 4);
   document.hidden = false;
   documentListeners.get('visibilitychange')();
-  assert.strictEqual(requests, 5);
-  resolveEnable();
-  await flush();
+  assert.strictEqual(requests, 4);
   keepAwake.configure(false);
   assert.strictEqual(listeners.size, 0);
 
@@ -112,7 +117,7 @@ async function testKeepAwake(hasVideo) {
   assert.strictEqual(wakeLock.isEnabled, false);
   document.hidden = false;
   documentListeners.get('visibilitychange')();
-  assert.strictEqual(requests, 7);
+  assert.strictEqual(requests, 6);
   resolveEnable();
   await flush();
   assert.strictEqual(wakeLock.isEnabled, true);
@@ -127,7 +132,7 @@ async function testKeepAwake(hasVideo) {
 
   Kodi.kodiPolling.failures = 0;
   appListeners.get('polling:update')();
-  assert.strictEqual(requests, 8);
+  assert.strictEqual(requests, 7);
   Kodi.kodiPolling.failures = 2;
   appListeners.get('polling:update')();
   resolveEnable();
@@ -136,7 +141,7 @@ async function testKeepAwake(hasVideo) {
 
   Kodi.kodiPolling.failures = 0;
   appListeners.get('polling:update')();
-  assert.strictEqual(requests, 9);
+  assert.strictEqual(requests, 8);
   resolveEnable();
   await flush();
   assert.strictEqual(wakeLock.isEnabled, true);
@@ -145,17 +150,22 @@ async function testKeepAwake(hasVideo) {
   appListeners.get('polling:update')();
   Kodi.kodiPolling.failures = 0;
   appListeners.get('polling:update')();
-  assert.strictEqual(requests, 9);
+  assert.strictEqual(requests, 8);
   assert.strictEqual(listeners.size, 0);
 }
 
 async function testNativeReleaseLogging() {
   const messages = [];
   const listeners = new Map();
+  const documentListeners = new Map();
   let release;
+  let wakeLock;
+  let requests = 0;
   class NoSleep {
     enable() {
-      this._wakeLock = {
+      requests++;
+      this.isEnabled = true;
+      wakeLock = this._wakeLock = {
         released: false,
         addEventListener(name, callback) { if (name === 'release') release = callback; }
       };
@@ -179,7 +189,10 @@ async function testNativeReleaseLogging() {
       addEventListener(name, callback) { listeners.set(name, callback); },
       removeEventListener(name) { listeners.delete(name); }
     },
-    document: { hidden: false, addEventListener() {} },
+    document: {
+      hidden: false,
+      addEventListener(name, callback) { documentListeners.set(name, callback); }
+    },
     console: { error() {}, debug: message => messages.push(message) },
     Kodi: { execute() {}, vent: { on() {} } },
     tr: text => text
@@ -188,8 +201,12 @@ async function testNativeReleaseLogging() {
   listeners.get('click')();
   await new Promise(resolve => setImmediate(resolve));
   assert.deepStrictEqual(messages, ['[keep-awake] enabled']);
+  wakeLock.released = true;
   release();
   assert.deepStrictEqual(messages, ['[keep-awake] enabled', '[keep-awake] disabled']);
+  documentListeners.get('visibilitychange')();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.strictEqual(requests, 2);
 }
 
 async function main() {
