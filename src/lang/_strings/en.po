@@ -61,6 +61,22 @@ msgid "Which player to start with"
 msgstr "Which player to start with"
 
 msgctxt ""
+msgid "Keep Awake"
+msgstr "Keep Awake"
+
+msgctxt ""
+msgid "Prevent this device's display from sleeping while Chorus is open and can communicate with the server."
+msgstr "Prevent this device's display from sleeping while Chorus is open and can communicate with the server."
+
+msgctxt ""
+msgid "Unable to keep the display awake. Tap or click to retry."
+msgstr "Unable to keep the display awake. Tap or click to retry."
+
+msgctxt ""
+msgid "Enabled"
+msgstr "Enabled"
+
+msgctxt ""
 msgid "Ignore terms such as 'The' and 'A' when sorting lists"
 msgstr "Ignore terms such as 'The' and 'A' when sorting lists"
 

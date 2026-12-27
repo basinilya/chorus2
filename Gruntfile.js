@@ -63,6 +63,7 @@ module.exports = function (grunt) {
         'src/lib/core/lodash.js',
         'src/lib/core/backbone.js',
         'src/lib/core/json2.js',
+        'node_modules/nosleep.js/dist/NoSleep.min.js',
         // Libs.
         'src/lib/required/{,**}/*.js',
         'src/lib/ui/*.js',
@@ -364,6 +365,11 @@ module.exports = function (grunt) {
           {src: 'changelog.txt', dest: 'src/lang/en/app-changelog.md'},
           {src: 'src/lang/readme.md', dest: 'src/lang/en/lang-readme.md'}
         ]
+      },
+      nosleep: {
+        files: [
+          {src: 'node_modules/nosleep.js/LICENSE', dest: 'dist/NoSleep-LICENSE.txt'}
+        ]
       }
     }
 
@@ -400,6 +406,7 @@ module.exports = function (grunt) {
     'po2json',
     'copy:lang',
     'marked',
+    'copy:nosleep',
     'eco',
     'coffee',
     'concat:libs',
