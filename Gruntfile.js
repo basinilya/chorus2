@@ -158,6 +158,10 @@ module.exports = function (grunt) {
         files: [ggp('jsSrc') + '{,**/}*.coffee'],
         tasks: ['coffee', 'concat:dev']
       },
+      clock: {
+        files: [ggp('jsSrc') + 'clock/idle-clock.js'],
+        tasks: ['copy:clock']
+      },
       po2json: {
         files: [ggp('langSrcStrings')],
         tasks: ['po2json']
@@ -357,6 +361,11 @@ module.exports = function (grunt) {
 
     // Copy a file.
     copy: {
+      clock: {
+        files: [
+          {src: 'src/js/clock/idle-clock.js', dest: 'dist/js/idle-clock.js'}
+        ]
+      },
       // Copy the readme, changelog and lang readme to the english lang folder
       // for translating and converting to html.
       lang: {
@@ -404,6 +413,7 @@ module.exports = function (grunt) {
   // Full build of all.
   grunt.registerTask('build', [
     'po2json',
+    'copy:clock',
     'copy:lang',
     'marked',
     'copy:nosleep',

@@ -25,6 +25,8 @@
     keyboardControl: 'kodi'
     disableThumbs: false
     showDeviceName: false
+    clockScreensaverEnabled: false
+    clockScreensaverTimeout: 60
     refreshIgnoreNFO: true
     largeBreakpoint: 910
     apiKeyTMDB: ''
